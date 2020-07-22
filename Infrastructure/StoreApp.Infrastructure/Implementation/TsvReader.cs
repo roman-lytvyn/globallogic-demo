@@ -6,7 +6,7 @@ using CsvHelper.Configuration;
 namespace StoreApp.Infrastructure.Implementation
 {
     /// <summary>
-    /// Tab separated streams reader
+    /// Tab separated values stream reader
     /// </summary>
     internal class TsvReader : ITsvReader
     {
