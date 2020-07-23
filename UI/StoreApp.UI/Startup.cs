@@ -1,8 +1,11 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using StoreApp.Infrastructure.Repository;
+using StoreApp.Infrastructure.Repository.Implementation;
 using VueCliMiddleware;
 
 namespace GLDemo
@@ -24,6 +27,10 @@ namespace GLDemo
             {
                 configuration.RootPath = "ClientApp";
             });
+            
+            services.AddDbContext<ApplicationContext>(options => options.UseMySQL(Configuration["Database:ConnectionString"]));
+            services.AddTransient(typeof(IRepository<,>), typeof(Repository<,>));
+            services.AddTransient<IBrandRepository, BrandRepository>();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

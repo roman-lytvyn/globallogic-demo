@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace StoreApp.Domain
 {
@@ -18,6 +19,6 @@ namespace StoreApp.Domain
         /// <summary>
         /// History of received items
         /// </summary>
-        public BrandQuantity[] QuantityHistory { get; set; }
+        public virtual ICollection<BrandQuantity> QuantityHistory { get; set; }
     }
 }
