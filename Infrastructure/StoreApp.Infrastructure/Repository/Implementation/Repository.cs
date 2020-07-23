@@ -4,12 +4,8 @@ using System.Threading.Tasks;
 
 namespace StoreApp.Infrastructure.Repository.Implementation
 {
-    /// <summary>
-    /// Class for CRUD operations with entity
-    /// </summary>
-    /// <typeparam name="TEntity">Type of entity</typeparam>
-    /// <typeparam name="TKey">Type of entity`s id</typeparam>
-    public abstract class Repository<TEntity, TKey> : IRepository<TEntity, TKey> where TEntity : class, new() where TKey: struct
+    /// <inheritdoc/>
+    public class Repository<TEntity, TKey> : IRepository<TEntity, TKey> where TEntity : class, new() where TKey: struct
     {
         private readonly ApplicationContext _dbContext;
 
@@ -18,19 +14,10 @@ namespace StoreApp.Infrastructure.Repository.Implementation
             _dbContext = dbContext;
         }
 
-        /// <summary>
-        /// Get <typeparamref name="TEntity"/> by id
-        /// </summary>
-        /// <param name="id"><typeparamref name="TEntity"/> id</param>
-        /// <returns><typeparamref name="TEntity"/></returns>
         public async Task<TEntity> GetByIdAsync(TKey id)
             => await _dbContext.Set<TEntity>().FindAsync(id);
 
-        /// <summary>
-        /// Get all <typeparamref name="TEntity"/>s
-        /// </summary>
-        /// <returns>Array of <typeparamref name="TEntity"/></returns>
-        /// <exception cref="Exception">If <typeparamref name="TEntity"/> couldn't be taken</exception>
+        
         public IQueryable<TEntity> GetAll()
         {
             try
@@ -43,13 +30,6 @@ namespace StoreApp.Infrastructure.Repository.Implementation
             }
         }
 
-        /// <summary>
-        /// Add <typeparamref name="TEntity"/>
-        /// </summary>
-        /// <param name="entity"><typeparamref name="TEntity"/> object to add</param>
-        /// <returns><typeparamref name="TEntity"/></returns>
-        /// <exception cref="ArgumentNullException">If <paramref name="entity"/> is null</exception>
-        /// <exception cref="Exception">If <typeparamref name="TEntity"/> couldn't be added</exception>
         public async Task<TEntity> AddAsync(TEntity entity)
         {
             if (entity == null)
@@ -68,13 +48,6 @@ namespace StoreApp.Infrastructure.Repository.Implementation
             }
         }
 
-        /// <summary>
-        /// Update <typeparamref name="TEntity"/>
-        /// </summary>
-        /// <param name="entity"><typeparamref name="TEntity"/> object to update</param>
-        /// <returns><typeparamref name="TEntity"/></returns>
-        /// <exception cref="ArgumentNullException">If <paramref name="entity"/> is null</exception>
-        /// <exception cref="Exception">If <typeparamref name="TEntity"/> couldn't be updated</exception>
         public async Task<TEntity> UpdateAsync(TEntity entity)
         {
             if (entity == null)
@@ -93,13 +66,6 @@ namespace StoreApp.Infrastructure.Repository.Implementation
             }
         }
 
-        /// <summary>
-        /// Delete <typeparamref name="TEntity"/>
-        /// </summary>
-        /// <param name="entity"><typeparamref name="TEntity"/> object to delete</param>
-        /// <returns><typeparamref name="TEntity"/></returns>
-        /// <exception cref="ArgumentNullException">If <paramref name="entity"/> is null</exception>
-        /// <exception cref="Exception">If <typeparamref name="TEntity"/> couldn't be deleted</exception>
         public async Task<TEntity> DeleteAsync(TEntity entity)
         {
             if (entity == null)

@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Hosting;
 
-namespace GLDemo
+namespace StoreApp.UI
 {
     public class Program
     {

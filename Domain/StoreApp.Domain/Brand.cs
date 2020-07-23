@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace StoreApp.Domain
 {
     /// <summary>
-    /// Clothing brand
+    /// Brand
     /// </summary>
     public class Brand
     {
