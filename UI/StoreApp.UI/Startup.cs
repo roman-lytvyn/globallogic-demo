@@ -12,6 +12,8 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.OpenApi.Models;
 using StoreApp.Infrastructure.Repository;
 using StoreApp.Infrastructure.Repository.Implementation;
+using StoreApp.Infrastructure.Services;
+using StoreApp.Infrastructure.Services.Implementation;
 using VueCliMiddleware;
 
 namespace StoreApp.UI
@@ -34,8 +36,10 @@ namespace StoreApp.UI
             {
                 configuration.RootPath = "ClientApp";
             });
+
+            services.AddDbContext<ApplicationContext>(options =>
+                options.UseLazyLoadingProxies().UseMySql(Configuration["Database:ConnectionString"]));
             
-            services.AddDbContext<ApplicationContext>(options => options.UseMySQL(Configuration["Database:ConnectionString"]));
             services.AddTransient(typeof(IRepository<,>), typeof(Repository<,>));
             services.AddTransient<IBrandRepository, BrandRepository>();
             

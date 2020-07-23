@@ -15,11 +15,11 @@ namespace StoreApp.UI.Controllers
     /// </summary>
     [ApiController]
     [Route("api/[controller]")]
-    public class BrandController : ControllerBase
+    public class BrandsController : ControllerBase
     {
         private readonly IBrandRepository _brandRepository;
 
-        public BrandController(IBrandRepository brandRepository)
+        public BrandsController(IBrandRepository brandRepository)
         {
             _brandRepository = brandRepository;
         }
