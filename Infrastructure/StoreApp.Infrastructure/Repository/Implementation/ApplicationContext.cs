@@ -3,7 +3,7 @@ using StoreApp.Domain;
 
 namespace StoreApp.Infrastructure.Repository.Implementation
 {
-    public partial class ApplicationContext : DbContext
+    public sealed partial class ApplicationContext : DbContext
     {
         public DbSet<Brand> Brands { get; set; }
  
@@ -14,6 +14,7 @@ namespace StoreApp.Infrastructure.Repository.Implementation
         public ApplicationContext(DbContextOptions<ApplicationContext> options)
             : base(options)
         {
+            Database.EnsureCreated();
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
