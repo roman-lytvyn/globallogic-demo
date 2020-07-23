@@ -3,7 +3,7 @@ using System.Globalization;
 using System.IO;
 using CsvHelper.Configuration;
 
-namespace StoreApp.Infrastructure.Implementation
+namespace StoreApp.Infrastructure.Services.Implementation
 {
     /// <summary>
     /// Tab separated values stream reader

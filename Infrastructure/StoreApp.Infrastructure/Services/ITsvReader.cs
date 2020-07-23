@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.IO;
 
-namespace StoreApp.Infrastructure
+namespace StoreApp.Infrastructure.Services
 {
     /// <summary>
     /// Tab separated values stream reader
