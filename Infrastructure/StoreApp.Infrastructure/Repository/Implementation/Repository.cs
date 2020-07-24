@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Linq;
-using System.Threading.Tasks;
 
 namespace StoreApp.Infrastructure.Repository.Implementation
 {
@@ -14,8 +13,7 @@ namespace StoreApp.Infrastructure.Repository.Implementation
             _dbContext = dbContext;
         }
 
-        public async Task<TEntity> GetByIdAsync(TKey id)
-            => await _dbContext.Set<TEntity>().FindAsync(id);
+        public TEntity GetById(TKey id) => _dbContext.Set<TEntity>().Find(id);
 
         
         public IQueryable<TEntity> GetAll()
@@ -24,31 +22,31 @@ namespace StoreApp.Infrastructure.Repository.Implementation
             {
                 return _dbContext.Set<TEntity>();
             }
-            catch (Exception)
+            catch (Exception e)
             {
-                throw new Exception("Couldn't retrieve entities");
+                throw new Exception("Couldn't retrieve entities", e);
             }
         }
 
-        public async Task<TEntity> AddAsync(TEntity entity)
+        public TEntity Add(TEntity entity)
         {
             if (entity == null)
                 throw new ArgumentNullException($"{nameof(TEntity)} entity must not be null");
 
             try
             {
-                await _dbContext.AddAsync(entity);
-                await _dbContext.SaveChangesAsync();
+                _dbContext.Add(entity);
+                _dbContext.SaveChanges();
 
                 return entity;
             }
-            catch (Exception)
+            catch (Exception e)
             {
-                throw new Exception($"{nameof(TEntity)} could not be saved");
+                throw new Exception($"{nameof(TEntity)} could not be saved", e);
             }
         }
 
-        public async Task<TEntity> UpdateAsync(TEntity entity)
+        public TEntity Update(TEntity entity)
         {
             if (entity == null)
                 throw new ArgumentNullException($"{nameof(TEntity)} entity must not be null");
@@ -56,17 +54,17 @@ namespace StoreApp.Infrastructure.Repository.Implementation
             try
             {
                 _dbContext.Update(entity);
-                await _dbContext.SaveChangesAsync();
+                _dbContext.SaveChanges();
 
                 return entity;
             }
-            catch (Exception)
+            catch (Exception e)
             {
-                throw new Exception($"{nameof(entity)} could not be updated");
+                throw new Exception($"{nameof(entity)} could not be updated", e);
             }
         }
 
-        public async Task<TEntity> DeleteAsync(TEntity entity)
+        public TEntity Delete(TEntity entity)
         {
             if (entity == null)
                 throw new ArgumentNullException($"{nameof(TEntity)} entity must not be null");
@@ -74,13 +72,13 @@ namespace StoreApp.Infrastructure.Repository.Implementation
             try
             {
                 _dbContext.Remove(entity);
-                await _dbContext.SaveChangesAsync();
+                _dbContext.SaveChanges();
 
                 return entity;
             }
-            catch (Exception)
+            catch (Exception e)
             {
-                throw new Exception($"{nameof(entity)} could not be deleted");
+                throw new Exception($"{nameof(entity)} could not be deleted", e);
             }
         }
     }

@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using StoreApp.Domain;
+﻿using StoreApp.Domain;
 
 namespace StoreApp.Infrastructure.Repository.Implementation
 {

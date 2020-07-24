@@ -36,14 +36,14 @@ namespace StoreApp.Infrastructure.Migrations
 
             var quantityHistory =
                 _tsvReader.ReadAllFromEmbeddedResource<BrandQuantity>("Brand_Quantity_Time_Received.tsv")
-                    .Select((x, i) => new object[] {i + 1, x.BRAND_ID, x.QUANTITY, x.TIME_RECEIVED})
+                    .Select((x, i) => new object[] {x.BRAND_ID, x.QUANTITY, x.TIME_RECEIVED})
                     .ToArray();
 
             foreach (var brand in brands)
                 migrationBuilder.InsertData("Brands", new[] {"Id", "Name"}, brand);
 
             foreach (var quantity in quantityHistory)
-                migrationBuilder.InsertData("BrandQuantity", new[] {"Id", "BrandId", "Quantity", "TimeReceived"},
+                migrationBuilder.InsertData("BrandQuantity", new[] {"BrandId", "Quantity", "TimeReceived"},
                     quantity);
         }
 

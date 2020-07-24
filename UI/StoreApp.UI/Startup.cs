@@ -12,8 +12,6 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.OpenApi.Models;
 using StoreApp.Infrastructure.Repository;
 using StoreApp.Infrastructure.Repository.Implementation;
-using StoreApp.Infrastructure.Services;
-using StoreApp.Infrastructure.Services.Implementation;
 using VueCliMiddleware;
 
 namespace StoreApp.UI
@@ -42,6 +40,7 @@ namespace StoreApp.UI
             
             services.AddTransient(typeof(IRepository<,>), typeof(Repository<,>));
             services.AddTransient<IBrandRepository, BrandRepository>();
+            services.AddTransient<IBrandQuantityRepository, BrandQuantityRepository>();
             
             services.AddSwaggerGen(c =>
             {
@@ -49,13 +48,7 @@ namespace StoreApp.UI
                 {
                     Version = "v1",
                     Title = "Store API",
-                    Description = "Web API for CRUD operations with brands",
-                    Contact = new OpenApiContact
-                    {
-                        Name = "Roman Lytvyn",
-                        Email = "litvin.roma@gmail.com",
-                        Url = new Uri("http://gldemo.lytvyn.org"),
-                    },
+                    Description = "Web API for CRUD operations with brands"
                 });
                 c.CustomSchemaIds(x => x.GetCustomAttributes<DisplayNameAttribute>().SingleOrDefault()?.DisplayName ?? x.Name.ToString());
                 

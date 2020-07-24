@@ -58,7 +58,8 @@ namespace StoreApp.Infrastructure.Migrations
                 {
                     b.HasOne("StoreApp.Domain.Brand", "Brand")
                         .WithMany("QuantityHistory")
-                        .HasForeignKey("BrandId");
+                        .HasForeignKey("BrandId")
+                        .OnDelete(DeleteBehavior.Cascade);
                 });
 #pragma warning restore 612, 618
         }

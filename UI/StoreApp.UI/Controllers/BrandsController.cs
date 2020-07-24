@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using StoreApp.Domain;
@@ -18,10 +17,12 @@ namespace StoreApp.UI.Controllers
     public class BrandsController : ControllerBase
     {
         private readonly IBrandRepository _brandRepository;
+        private readonly IBrandQuantityRepository _quantityHistoryRepository;
 
-        public BrandsController(IBrandRepository brandRepository)
+        public BrandsController(IBrandRepository brandRepository, IBrandQuantityRepository quantityHistoryRepository)
         {
             _brandRepository = brandRepository;
+            _quantityHistoryRepository = quantityHistoryRepository;
         }
 
         /// <summary>
@@ -29,7 +30,7 @@ namespace StoreApp.UI.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet]
-        public ActionResult<IEnumerable<InventoryBrandDto>> Get() =>
+        public ActionResult<IEnumerable<InventoryBrandDto>> Get(int? page) =>
             _brandRepository.GetAll().Select(x => new InventoryBrandDto
             {
                 Id = x.Id,
@@ -47,9 +48,9 @@ namespace StoreApp.UI.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)] 
         [HttpGet("{id}")]
-        public async Task<ActionResult<BrandDto>> GetBrand(int id)
+        public ActionResult<BrandDto> GetBrand(int id)
         {
-            var brand = await _brandRepository.GetByIdAsync(id);
+            var brand = _brandRepository.GetById(id);
             if (brand == null) return NotFound();
             
             return ToBrandDto(brand);
@@ -68,29 +69,31 @@ namespace StoreApp.UI.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateBrand(int id, BrandDto brandDTO)
+        public IActionResult UpdateBrand(int id, BrandDto brandDTO)
         {
             if (id != brandDTO?.Id) return BadRequest();
 
-            var brand = await _brandRepository.GetByIdAsync(id);
+            var brand = _brandRepository.GetById(id);
             if (brand == null) return NotFound();
-
-            brand.Name = brand.Name;
-            brand.QuantityHistory = brandDTO.QuantityHistory.Select(x => new BrandQuantity
-            {
-                Id = x.Id,
-                Brand = brand,
-                Quantity = x.Quantity,
-                TimeReceived = x.TimeReceived
-            }).ToArray();
 
             try
             {
-                await _brandRepository.UpdateAsync(brand);
+                foreach (var quantity in brand.QuantityHistory.ToList())
+                    _quantityHistoryRepository.Delete(quantity);
+                
+                brand.Name = brandDTO.Name;
+                brand.QuantityHistory = brandDTO.QuantityHistory.Select(x => new BrandQuantity
+                {
+                    Brand = brand,
+                    Quantity = x.Quantity,
+                    TimeReceived = x.TimeReceived
+                }).ToArray();
+                
+                _brandRepository.Update(brand);
             }
             catch (Exception)
             {
-                if (!await BrandExists(id))
+                if (!BrandExists(id))
                     return NotFound();
             }
 
@@ -107,7 +110,7 @@ namespace StoreApp.UI.Controllers
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [HttpPost]
-        public async Task<ActionResult<BrandDto>> CreateBrand(BrandDto brandDto)
+        public ActionResult<BrandDto> CreateBrand(BrandDto brandDto)
         {
             if (brandDto == null) return BadRequest();
             
@@ -118,10 +121,10 @@ namespace StoreApp.UI.Controllers
                 {
                     Quantity = x.Quantity,
                     TimeReceived = x.TimeReceived
-                }).ToArray()
+                })?.ToArray()
             };
 
-            await _brandRepository.AddAsync(brand);
+            _brandRepository.Add(brand);
 
             return CreatedAtAction(
                 nameof(GetBrand),
@@ -139,21 +142,16 @@ namespace StoreApp.UI.Controllers
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteBrand(int id)
+        public IActionResult DeleteBrand(int id)
         {
-            var brand = await _brandRepository.GetByIdAsync(id);
+            var brand = _brandRepository.GetById(id);
             if (brand == null) return NotFound();
 
-            await _brandRepository.DeleteAsync(brand);
+            _brandRepository.Delete(brand);
             return NoContent();
         }
 
-        private async Task<bool> BrandExists(int id)
-        {
-            var brand = await _brandRepository.GetByIdAsync(id);
-            
-            return brand != null;
-        }
+        private bool BrandExists(int id) => _brandRepository.GetById(id) != null;
 
         private static BrandDto ToBrandDto(Brand brand) =>
             new BrandDto
