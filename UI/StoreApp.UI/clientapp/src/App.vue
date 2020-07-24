@@ -1,23 +1,28 @@
 <template>
-    <div id="app">
-        <h1>Welcome to demo for GlobalLogic</h1>
+  <v-app>
+    <div class="cover-container d-flex h-100 p-3 mx-auto flex-column">
+      <header class="masthead mb-auto">
+        <div class="inner">
+          <h3 class="masthead-brand">Demo for GlobalLogic</h3>
+          <nav class="nav nav-masthead justify-content-center">
+            <router-link class="nav-link active" to="/">Brands</router-link>
+          </nav>
+        </div>
+      </header>
+      <router-view></router-view>
+      <footer class="mastfoot mt-auto">
+        <div class="inner">
+          <p>Web api here: <a href="/swagger">Swagger</a>.</p>
+        </div>
+      </footer>
     </div>
+  </v-app>
 </template>
 
 <script>
-
 export default {
-  name: 'app'
-}
+  name: "app",
+};
 </script>
 
-<style>
-#app {
-  font-family: 'Avenir', Helvetica, Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-align: center;
-  color: #2c3e50;
-  margin-top: 60px;
-}
-</style>
+<style></style>
