@@ -50,7 +50,7 @@
                       <ValidationProvider
                         v-slot="{ errors }"
                         name="Quantity"
-                        rules="required"
+                        rules="required|numeric"
                       >
                         <v-text-field
                           v-model="editedItem.quantity"
@@ -149,7 +149,7 @@
 </template>
 
 <script>
-import { required, max } from "vee-validate/dist/rules";
+import { required, max, numeric } from "vee-validate/dist/rules";
 import {
   extend,
   ValidationObserver,
@@ -167,6 +167,11 @@ extend("required", {
 extend("max", {
   ...max,
   message: "{_field_} may not be greater than {length} characters",
+});
+
+extend("numeric", {
+  ...numeric,
+  message: "{_field_} should be numeric value",
 });
 
 export default {
