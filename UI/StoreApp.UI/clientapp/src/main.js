@@ -31,6 +31,9 @@ const router = new VueRouter({
 import moment from 'vue-moment'
 Vue.use(moment);
 
+import api from "./api"
+Vue.use(api);
+
 Vue.config.productionTip = false
 
 new Vue({
