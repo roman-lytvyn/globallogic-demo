@@ -13,7 +13,8 @@ namespace StoreApp.Infrastructure.Repository.Implementation
         public ApplicationContext(DbContextOptions<ApplicationContext> options)
             : base(options)
         {
-            Database.Migrate();
+            if (this.Database.ProviderName != "Microsoft.EntityFrameworkCore.InMemory")
+                Database.Migrate();
         }
     }
 }
