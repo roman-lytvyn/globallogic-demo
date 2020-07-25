@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -13,7 +12,8 @@ namespace StoreApp.UI.Controllers
     /// Brands
     /// </summary>
     [ApiController]
-    [Route("api/[controller]")]
+    [FormatFilter]
+    [Route("api/{format}/[controller]")]
     public class BrandsController : ControllerBase
     {
         private readonly IBrandRepository _brandRepository;
@@ -30,13 +30,17 @@ namespace StoreApp.UI.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet]
-        public ActionResult<IEnumerable<InventoryBrandDto>> Get(int? page) =>
-            _brandRepository.GetAll().Select(x => new InventoryBrandDto
+        public ActionResult<PaginatedList<InventoryBrandDto>> Get(string orderBy, int? pageIndex, int? pageSize)
+        {
+            var sourceItems = _brandRepository.GetSumOfInventoryForAllBrands(orderBy, pageIndex, pageSize);
+
+            return PaginatedList<InventoryBrandDto>.Create(sourceItems.Items.Select(x => new InventoryBrandDto
             {
                 Id = x.Id,
                 Name = x.Name,
-                Quantity = x.QuantityHistory.Sum(_ => _.Quantity)
-            }).ToList();
+                Quantity = x.Quantity
+            }).AsQueryable(), orderBy, pageIndex, pageSize);
+        }
 
         /// <summary>
         /// Single brand details
@@ -105,7 +109,7 @@ namespace StoreApp.UI.Controllers
         /// </summary>
         /// <param name="brandDto">Brand details</param>
         /// <returns>Returns the newly created brand</returns>
-        /// <response code="201">If the brand is created</response>
+        /// <response code="200">If the brand is created</response>
         /// <response code="400">If the brand is null</response>
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -126,10 +130,7 @@ namespace StoreApp.UI.Controllers
 
             _brandRepository.Add(brand);
 
-            return CreatedAtAction(
-                nameof(GetBrand),
-                new {id = brand.Id},
-                ToBrandDto(brand));
+            return this.Ok(ToBrandDto(brand));
         }
 
         /// <summary>
