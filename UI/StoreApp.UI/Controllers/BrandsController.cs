@@ -73,12 +73,12 @@ namespace StoreApp.UI.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [HttpPut("{id}")]
-        public IActionResult UpdateBrand(int id, BrandDto brandDTO)
+        public ActionResult UpdateBrand(int id, BrandDto brandDTO)
         {
-            if (id != brandDTO?.Id) return BadRequest();
-
             var brand = _brandRepository.GetById(id);
             if (brand == null) return NotFound();
+            
+            if (id != brandDTO?.Id) return BadRequest();
 
             try
             {
@@ -111,7 +111,7 @@ namespace StoreApp.UI.Controllers
         /// <returns>Returns the newly created brand</returns>
         /// <response code="200">If the brand is created</response>
         /// <response code="400">If the brand is null</response>
-        [ProducesResponseType(StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [HttpPost]
         public ActionResult<BrandDto> CreateBrand(BrandDto brandDto)
@@ -130,7 +130,7 @@ namespace StoreApp.UI.Controllers
 
             _brandRepository.Add(brand);
 
-            return this.Ok(ToBrandDto(brand));
+            return ToBrandDto(brand);
         }
 
         /// <summary>
@@ -143,7 +143,7 @@ namespace StoreApp.UI.Controllers
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [HttpDelete("{id}")]
-        public IActionResult DeleteBrand(int id)
+        public ActionResult DeleteBrand(int id)
         {
             var brand = _brandRepository.GetById(id);
             if (brand == null) return NotFound();

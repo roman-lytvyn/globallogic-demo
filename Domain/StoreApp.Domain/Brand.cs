@@ -25,6 +25,6 @@ namespace StoreApp.Domain
         public override bool Equals(object other) => other is Brand l && Equals(l);
         public bool Equals(Brand other) => Id == other.Id;
         public override int GetHashCode() => Id.GetHashCode();
-        public override string ToString() => $"{Id} -> {Name}";
+        public override string ToString() => $"[{Id}, {Name}]";
     }
 }
