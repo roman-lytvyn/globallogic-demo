@@ -2,7 +2,9 @@
   <div>
     <BrandEditor ref="editor" :brand-info="brandInfo"></BrandEditor>
     <v-row class="float-right mt-10 mr-5">
-      <v-btn class="mr-4" color="success" @click="updateBrand">Update</v-btn>
+      <v-btn class="mr-4" color="success" @click="updateBrandAsync"
+        >Update</v-btn
+      >
       <v-btn @click="cancel">Cancel</v-btn>
     </v-row>
   </div>
@@ -24,33 +26,22 @@ export default {
       },
     };
   },
-  mounted() {
-    this.getDataFromApi();
+  async mounted() {
+    this.brandInfo = await this.$api.Brand.GetBrand(this.$route.params.id);
   },
   methods: {
-    getDataFromApi() {
-      this.$http
-        .get("/api/brands/" + this.$route.params.id)
-        .then((response) => {
-          this.brandInfo = response.data;
-        });
-    },
     cancel() {
       this.$router.push({ name: "brandsList" });
     },
-    updateBrand() {
-      this.$refs.editor.validate().then((success) => {
-        if (!success) {
-          return;
-        }
-
+    async updateBrandAsync() {
+      if (await this.$refs.editor.validate()) {
         this.loading = true;
-        this.$http
-          .put("/api/brands/" + this.$route.params.id, this.brandInfo)
-          .then(() => {
-            this.$router.push({ name: "brandsList" });
-          });
-      });
+        await this.$api.Brand.UpdateBrandAsync(
+          this.$route.params.id,
+          this.brandInfo
+        );
+        await this.$router.push({ name: "brandsList" });
+      }
     },
   },
 };

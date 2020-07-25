@@ -15,7 +15,7 @@
         }}</router-link>
       </template>
       <template v-slot:item.actions="{ item }">
-        <v-icon @click="deleteBrand(item)">
+        <v-icon @click="deleteBrandAsync(item)">
           mdi-delete
         </v-icon>
       </template>
@@ -37,6 +37,7 @@ export default {
   name: "Home",
   data() {
     return {
+      totalBrands: 0,
       brands: [],
       loading: true,
       options: {},
@@ -54,28 +55,41 @@ export default {
   },
   watch: {
     options: {
-      handler() {
-        this.getBrandsFromServer();
+      async handler() {
+        await this.getBrandsFromServerAsync();
       },
       deep: true,
     },
   },
-  mounted() {
-    this.getBrandsFromServer();
+  async mounted() {
+    await this.getBrandsFromServerAsync();
   },
   methods: {
-    getBrandsFromServer() {
+    async getBrandsFromServerAsync() {
       this.loading = true;
-      this.$http.get("api/brands").then((response) => {
-        this.brands = response.data;
-        this.loading = false;
-      });
+
+      const { sortBy, sortDesc, page, itemsPerPage } = this.options;
+
+      let sort = "";
+      if (sortBy && sortBy[0]) sort += sortBy[0];
+      if (sort && sortDesc && sortDesc[0]) sort += " desc";
+      
+      let brandList = await this.$api.Brand.GetBrandsAsync(
+        sort,
+        page,
+        itemsPerPage
+      );
+
+      this.brands = brandList.items;
+      this.totalBrands = brandList.totalCount;
+
+      this.loading = false;
     },
-    deleteBrand(item) {
-      confirm("Are you sure you want to delete this item?") &&
-        this.$http.delete("api/brands/" + item.id).then(() => {
-          this.getBrandsFromServer();
-        });
+    async deleteBrandAsync(item) {
+      if (confirm("Are you sure you want to delete this item?")) {
+        await this.$api.Brand.DeleteBrandAsync(item.id);
+        await this.getBrandsFromServerAsync();
+      }
     },
     createBrand() {
       this.$router.push({ name: "brandCreate" });
