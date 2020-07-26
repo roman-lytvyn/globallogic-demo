@@ -1,4 +1,5 @@
 ﻿using System.Linq;
+using System.Threading.Tasks;
 
 namespace StoreApp.Infrastructure.Repository
 {
@@ -14,7 +15,7 @@ namespace StoreApp.Infrastructure.Repository
         /// </summary>
         /// <param name="id">Entity id</param>
         /// <returns>Returns the entity</returns>
-        TEntity GetById(TKey id);
+        Task<TEntity> GetByIdAsync(TKey id);
         /// <summary>
         /// Get all entities
         /// </summary>
@@ -25,18 +26,18 @@ namespace StoreApp.Infrastructure.Repository
         /// </summary>
         /// <param name="entity">Entity to add</param>
         /// <returns>Returns the entity</returns>
-        TEntity Add(TEntity entity);
+        Task<TEntity> AddAsync(TEntity entity);
         /// <summary>
         /// Update entity
         /// </summary>
         /// <param name="entity">Entity to update</param>
         /// <returns>Returns the entity</returns>
-        TEntity Update(TEntity entity);
+        Task<TEntity> UpdateAsync(TEntity entity);
         /// <summary>
         /// Delete entity
         /// </summary>
         /// <param name="entity">Entity to delete</param>
         /// <returns>Returns the entity</returns>
-        TEntity Delete(TEntity entity);
+        Task<TEntity> DeleteAsync(TEntity entity);
     }
 }

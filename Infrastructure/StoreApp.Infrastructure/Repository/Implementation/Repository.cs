@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace StoreApp.Infrastructure.Repository.Implementation
 {
@@ -13,7 +14,7 @@ namespace StoreApp.Infrastructure.Repository.Implementation
             _dbContext = dbContext;
         }
 
-        public TEntity GetById(TKey id) => _dbContext.Set<TEntity>().Find(id);
+        public async Task<TEntity> GetByIdAsync(TKey id) => await _dbContext.Set<TEntity>().FindAsync(id);
 
         
         public IQueryable<TEntity> GetAll()
@@ -28,15 +29,15 @@ namespace StoreApp.Infrastructure.Repository.Implementation
             }
         }
 
-        public TEntity Add(TEntity entity)
+        public async Task<TEntity> AddAsync(TEntity entity)
         {
             if (entity == null)
                 throw new ArgumentNullException($"{nameof(TEntity)} entity must not be null");
 
             try
             {
-                _dbContext.Add(entity);
-                _dbContext.SaveChanges();
+                await _dbContext.AddAsync(entity);
+                await _dbContext.SaveChangesAsync();
 
                 return entity;
             }
@@ -46,7 +47,7 @@ namespace StoreApp.Infrastructure.Repository.Implementation
             }
         }
 
-        public TEntity Update(TEntity entity)
+        public async Task<TEntity> UpdateAsync(TEntity entity)
         {
             if (entity == null)
                 throw new ArgumentNullException($"{nameof(TEntity)} entity must not be null");
@@ -54,7 +55,7 @@ namespace StoreApp.Infrastructure.Repository.Implementation
             try
             {
                 _dbContext.Update(entity);
-                _dbContext.SaveChanges();
+                await _dbContext.SaveChangesAsync();
 
                 return entity;
             }
@@ -64,7 +65,7 @@ namespace StoreApp.Infrastructure.Repository.Implementation
             }
         }
 
-        public TEntity Delete(TEntity entity)
+        public async Task<TEntity> DeleteAsync(TEntity entity)
         {
             if (entity == null)
                 throw new ArgumentNullException($"{nameof(TEntity)} entity must not be null");
@@ -72,7 +73,7 @@ namespace StoreApp.Infrastructure.Repository.Implementation
             try
             {
                 _dbContext.Remove(entity);
-                _dbContext.SaveChanges();
+                await _dbContext.SaveChangesAsync();
 
                 return entity;
             }

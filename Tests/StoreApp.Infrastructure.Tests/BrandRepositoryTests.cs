@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using NUnit.Framework;
 using StoreApp.Domain;
@@ -35,7 +36,7 @@ namespace StoreApp.Infrastructure.Tests
             => CreateInventoryBrand(brand.Id, brand.Name, brand.QuantityHistory.Sum(x => x.Quantity));
 
         [Test]
-        public void when_GetSumOfInventoryForAllBrands_ordered_by_desc_name_then_should_return_brands_ordered_by_desc_name()
+        public async Task when_GetSumOfInventoryForAllBrands_ordered_by_desc_name_then_should_return_brands_ordered_by_desc_name()
         {
             // arrange
             var a1 = CreateBrand(1, "a");
@@ -43,14 +44,14 @@ namespace StoreApp.Infrastructure.Tests
             var brands = new[] {a1, b2};
             var repository = CreateBrandRepository(brands);
             // act
-            var orderedList = repository.GetSumOfInventoryForAllBrands("name desc");
+            var orderedList = await repository.GetSumOfInventoryForAllBrandsAsync("name desc");
             // assert
             Assert.That(orderedList.TotalCount, Is.EqualTo(2));
             Assert.That(orderedList.Items, Is.EqualTo(new[] {ToInventoryBrand(b2), ToInventoryBrand(a1)}));
         }
         
         [Test]
-        public void when_GetSumOfInventoryForAllBrands_with_pageIndex_2_and_pageSize_2_then_should_return_paged_brands()
+        public async Task when_GetSumOfInventoryForAllBrands_with_pageIndex_2_and_pageSize_2_then_should_return_paged_brands()
         {
             // arrange
             var page1Brand1 = CreateBrand(1, "a");
@@ -61,7 +62,7 @@ namespace StoreApp.Infrastructure.Tests
             var brands = new[] {page1Brand1, page1Brand2, page2Brand1, page2Brand2};
             var repository = CreateBrandRepository(brands);
             // act
-            var orderedList = repository.GetSumOfInventoryForAllBrands(null, 2, 2);
+            var orderedList = await repository.GetSumOfInventoryForAllBrandsAsync(null, 2, 2);
             // assert
             Assert.That(orderedList.TotalCount, Is.EqualTo(4));
             Assert.That(orderedList.Items,
@@ -69,7 +70,7 @@ namespace StoreApp.Infrastructure.Tests
         }
         
         [Test]
-        public void when_GetSumOfInventoryForAllBrands_with_paging_and_sorting_then_should_return_paged_and_sorted_brands()
+        public async Task when_GetSumOfInventoryForAllBrands_with_paging_and_sorting_then_should_return_paged_and_sorted_brands()
         {
             // arrange
             var page1Brand1 = CreateBrand(1, "a");
@@ -80,7 +81,7 @@ namespace StoreApp.Infrastructure.Tests
             var brands = new[] {page1Brand1, page1Brand2, page2Brand1, page2Brand2};
             var repository = CreateBrandRepository(brands);
             // act
-            var orderedList = repository.GetSumOfInventoryForAllBrands("name desc", 2, 2);
+            var orderedList = await repository.GetSumOfInventoryForAllBrandsAsync("name desc", 2, 2);
             // assert
             Assert.That(orderedList.TotalCount, Is.EqualTo(4));
             Assert.That(orderedList.Items,
@@ -88,7 +89,7 @@ namespace StoreApp.Infrastructure.Tests
         }
         
         [Test]
-        public void when_GetSumOfInventoryForAllBrands_with_pageSize_equals_2_then_should_return_first_2_brands()
+        public async Task when_GetSumOfInventoryForAllBrands_with_pageSize_equals_2_then_should_return_first_2_brands()
         {
             // arrange
             var a = CreateBrand(1, "a");
@@ -98,7 +99,7 @@ namespace StoreApp.Infrastructure.Tests
             var brands = new[] {a, b, c};
             var repository = CreateBrandRepository(brands);
             // act
-            var orderedList = repository.GetSumOfInventoryForAllBrands(pageSize: 2);
+            var orderedList = await repository.GetSumOfInventoryForAllBrandsAsync(pageSize: 2);
             // assert
             Assert.That(orderedList.TotalCount, Is.EqualTo(3));
             Assert.That(orderedList.Items,
@@ -106,7 +107,7 @@ namespace StoreApp.Infrastructure.Tests
         }
         
         [Test]
-        public void when_GetSumOfInventoryForAllBrands_without_paging_and_sorting_then_should_return_all_brands()
+        public async Task when_GetSumOfInventoryForAllBrands_without_paging_and_sorting_then_should_return_all_brands()
         {
             // arrange
             var a = CreateBrand(1, "a");
@@ -116,7 +117,7 @@ namespace StoreApp.Infrastructure.Tests
             var brands = new[] {a, b, c};
             var repository = CreateBrandRepository(brands);
             // act
-            var orderedList = repository.GetSumOfInventoryForAllBrands();
+            var orderedList = await repository.GetSumOfInventoryForAllBrandsAsync();
             // assert
             Assert.That(orderedList.TotalCount, Is.EqualTo(3));
             Assert.That(orderedList.Items,

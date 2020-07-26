@@ -1,9 +1,9 @@
 using System;
+using System.Threading.Tasks;
 using DeepEqual.Syntax;
 using Microsoft.AspNetCore.Mvc;
 using NUnit.Framework;
 using StoreApp.Domain;
-using StoreApp.Infrastructure.Repository;
 using StoreApp.UI.Controllers;
 using StoreApp.UI.Models;
 
@@ -22,7 +22,7 @@ namespace StoreApp.UI.Tests
                 Setup.Brands.CreateBrandQuantityRepository(dbContext));
         }
         [Test]
-        public void when_CreateBrand_then_should_return_created_brand()
+        public async Task when_CreateBrand_then_should_return_created_brand()
         {
             // arrange
             var brand = Setup.Brands.CreateBrandDto(0, name: "some name", quantity: new[]
@@ -32,7 +32,7 @@ namespace StoreApp.UI.Tests
             });
             var controller = CreateBrandsController();
             // act
-            var result = controller.CreateBrand(brand);
+            var result = await controller.CreateBrand(brand);
             // assert
             brand.Id = 1;
             brand.QuantityHistory[0].Id = 1;
@@ -42,41 +42,41 @@ namespace StoreApp.UI.Tests
         }
         
         [Test]
-        public void when_CreateBrand_with_nullable_brand_then_should_return_BadRequest()
+        public async Task when_CreateBrand_with_nullable_brand_then_should_return_BadRequest()
         {
             // arrange
             var controller = CreateBrandsController();
             // act
-            var result = controller.CreateBrand(null);
+            var result = await controller.CreateBrand(null);
             // assert
             Assert.That(result.Result, Is.InstanceOf<BadRequestResult>());
         }
         
         [Test]
-        public void when_UpdateBrand_and_brand_not_found_then_should_return_NotFoundResult()
+        public async Task when_UpdateBrand_and_brand_not_found_then_should_return_NotFoundResult()
         {
             // arrange
             var controller = CreateBrandsController();
             // act
-            var result = controller.UpdateBrand(1,null);
+            var result = await controller.UpdateBrand(1,null);
             // assert
             Assert.That(result, Is.InstanceOf<NotFoundResult>());
         }
         
         [Test]
-        public void when_UpdateBrand_with_id_not_equal_id_from_query_then_should_return_BadRequest()
+        public async Task when_UpdateBrand_with_id_not_equal_id_from_query_then_should_return_BadRequest()
         {
             // arrange
             var brand = Setup.Brands.CreateBrand(1);
             var controller = CreateBrandsController(brand);
             // act
-            var result = controller.UpdateBrand(1, Setup.Brands.CreateBrandDto(2));
+            var result = await controller.UpdateBrand(1, Setup.Brands.CreateBrandDto(2));
             // assert
             Assert.That(result, Is.InstanceOf<BadRequestResult>());
         }
         
         [Test]
-        public void when_UpdateBrand_then_should_return_NoContentResult()
+        public async Task when_UpdateBrand_then_should_return_NoContentResult()
         {
             // arrange
             var brand = Setup.Brands.CreateBrand(1, name: "some name", quantity: new[]
@@ -86,13 +86,13 @@ namespace StoreApp.UI.Tests
             });
             var controller = CreateBrandsController(brand);
             // act
-            var result = controller.UpdateBrand(1, Setup.Brands.ToBrandDto(brand));
+            var result = await controller.UpdateBrand(1, Setup.Brands.ToBrandDto(brand));
             // assert
             Assert.That(result, Is.InstanceOf<NoContentResult>());
         }
         
         [Test]
-        public void when_GetSumOfInventoryForAllBrands()
+        public async Task when_GetSumOfInventoryForAllBrands()
         {
             // arrange
             var brand1 = Setup.Brands.CreateBrand(1, name: "nike", quantity: new[]
@@ -107,7 +107,7 @@ namespace StoreApp.UI.Tests
             });
             var controller = CreateBrandsController(brand1, brand2);
             // act
-            var result = controller.Get(null, null, null);
+            var result = await controller.Get(null, null, null);
             // assert
             var list = new InventoryBrandsDto
             {
@@ -119,7 +119,7 @@ namespace StoreApp.UI.Tests
         }
         
         [Test]
-        public void when_GetBrandById_then_should_return_brand_with_quantity_history()
+        public async Task when_GetBrandById_then_should_return_brand_with_quantity_history()
         {
             // arrange
             var brand = Setup.Brands.CreateBrand(1, name: "some name", quantity: new[]
@@ -129,30 +129,30 @@ namespace StoreApp.UI.Tests
             });
             var controller = CreateBrandsController(brand);
             // act
-            var result = controller.GetBrand(1);
+            var result = await controller.GetBrand(1);
             // assert
             Setup.Brands.ToBrand(result.Value).ShouldDeepEqual(brand);
         }
         
         [Test]
-        public void when_DeleteBrand_and_brand_not_found_then_should_return_NotFound()
+        public async Task when_DeleteBrand_and_brand_not_found_then_should_return_NotFound()
         {
             // arrange
             var controller = CreateBrandsController(Setup.Brands.CreateBrand(1), Setup.Brands.CreateBrand(2));
             // act
-            var result = controller.DeleteBrand(3);
+            var result = await controller.DeleteBrand(3);
             // assert
             Assert.That(result, Is.InstanceOf<NotFoundResult>());
         }
         
         [Test]
-        public void when_DeleteBrand_then_should_return_NoContent()
+        public async Task when_DeleteBrand_then_should_return_NoContent()
         {
             // arrange
             var deletedBrand = Setup.Brands.CreateBrand(2);
             var controller = CreateBrandsController(Setup.Brands.CreateBrand(1), deletedBrand);
             // act
-            var result = controller.DeleteBrand(1);
+            var result = await controller.DeleteBrand(1);
             // assert
             Assert.That(result, Is.InstanceOf<NoContentResult>());
         }

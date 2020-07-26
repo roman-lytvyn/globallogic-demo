@@ -1,4 +1,5 @@
 ﻿#nullable enable
+using System.Threading.Tasks;
 using StoreApp.Domain;
 
 namespace StoreApp.Infrastructure.Repository
@@ -15,6 +16,6 @@ namespace StoreApp.Infrastructure.Repository
         /// <param name="pageIndex">Current page number</param>
         /// <param name="pageSize">Size of page</param>
         /// <returns>Returns sorted and paged list of items</returns>
-        PaginatedList<InventoryBrand> GetSumOfInventoryForAllBrands(string? orderBy = null, int? pageIndex = null, int? pageSize = null);
+        Task<PaginatedList<InventoryBrand>> GetSumOfInventoryForAllBrandsAsync(string? orderBy = null, int? pageIndex = null, int? pageSize = null);
     }
 }

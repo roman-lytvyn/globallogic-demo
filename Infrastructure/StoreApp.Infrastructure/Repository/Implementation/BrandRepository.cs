@@ -1,5 +1,7 @@
 ﻿#nullable enable
 using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 using StoreApp.Domain;
 
 namespace StoreApp.Infrastructure.Repository.Implementation
@@ -11,16 +13,20 @@ namespace StoreApp.Infrastructure.Repository.Implementation
         {
         }
 
-        public PaginatedList<InventoryBrand> GetSumOfInventoryForAllBrands(string? orderBy = null, int? pageIndex = null, int? pageSize = null)
+        public async Task<PaginatedList<InventoryBrand>> GetSumOfInventoryForAllBrandsAsync(string? orderBy = null,
+            int? pageIndex = null, int? pageSize = null)
         {
-            var filteredBrands = this.GetAll().Select(x => new InventoryBrand
+            var allBrands = this.GetAll();
+            return new PaginatedList<InventoryBrand>
             {
-                Id = x.Id,
-                Name = x.Name,
-                Quantity = x.QuantityHistory.Sum(_ => _.Quantity)
-            });
-            
-            return PaginatedList<InventoryBrand>.Create(filteredBrands, orderBy, pageIndex, pageSize);
+                TotalCount = await allBrands.CountAsync(),
+                Items = await allBrands.Select(x => new InventoryBrand
+                {
+                    Id = x.Id,
+                    Name = x.Name,
+                    Quantity = x.QuantityHistory.Sum(_ => _.Quantity)
+                }).PagedAndOrderedQuery(orderBy ?? "", pageIndex ?? 1, pageSize ?? 20).ToArrayAsync()
+            };
         }
     }
 }

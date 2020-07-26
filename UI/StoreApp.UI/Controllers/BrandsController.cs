@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using StoreApp.Domain;
@@ -33,9 +34,9 @@ namespace StoreApp.UI.Controllers
         /// <param name="pageSize"></param>
         /// <returns></returns>
         [HttpGet]
-        public ActionResult<InventoryBrandsDto> Get(string orderBy, int? pageIndex, int? pageSize)
+        public async Task<ActionResult<InventoryBrandsDto>> Get(string orderBy, int? pageIndex, int? pageSize)
         {
-            var sourceItems = _brandRepository.GetSumOfInventoryForAllBrands(orderBy, pageIndex, pageSize);
+            var sourceItems = await _brandRepository.GetSumOfInventoryForAllBrandsAsync(orderBy, pageIndex, pageSize);
 
             return new InventoryBrandsDto
             {
@@ -54,9 +55,9 @@ namespace StoreApp.UI.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)] 
         [HttpGet("{id}")]
-        public ActionResult<BrandDto> GetBrand(int id)
+        public async Task<ActionResult<BrandDto>> GetBrand(int id)
         {
-            var brand = _brandRepository.GetById(id);
+            var brand = await _brandRepository.GetByIdAsync(id);
             if (brand == null) return NotFound();
             
             return ToBrandDto(brand);
@@ -75,9 +76,9 @@ namespace StoreApp.UI.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [HttpPut("{id}")]
-        public ActionResult UpdateBrand(int id, BrandDto brandDTO)
+        public async Task<ActionResult> UpdateBrand(int id, BrandDto brandDTO)
         {
-            var brand = _brandRepository.GetById(id);
+            var brand = await _brandRepository.GetByIdAsync(id);
             if (brand == null) return NotFound();
             
             if (id != brandDTO?.Id) return BadRequest();
@@ -85,7 +86,7 @@ namespace StoreApp.UI.Controllers
             try
             {
                 foreach (var quantity in brand.QuantityHistory.ToList())
-                    _quantityHistoryRepository.Delete(quantity);
+                    await _quantityHistoryRepository.DeleteAsync(quantity);
                 
                 brand.Name = brandDTO.Name;
                 brand.QuantityHistory = brandDTO.QuantityHistory.Select(x => new BrandQuantity
@@ -95,7 +96,7 @@ namespace StoreApp.UI.Controllers
                     TimeReceived = x.TimeReceived
                 }).ToArray();
                 
-                _brandRepository.Update(brand);
+                await _brandRepository.UpdateAsync(brand);
             }
             catch (Exception)
             {
@@ -116,7 +117,7 @@ namespace StoreApp.UI.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [HttpPost]
-        public ActionResult<BrandDto> CreateBrand(BrandDto brandDto)
+        public async Task<ActionResult<BrandDto>> CreateBrand(BrandDto brandDto)
         {
             if (brandDto == null) return BadRequest();
             
@@ -130,7 +131,7 @@ namespace StoreApp.UI.Controllers
                 })?.ToArray()
             };
 
-            _brandRepository.Add(brand);
+            await _brandRepository.AddAsync(brand);
 
             return ToBrandDto(brand);
         }
@@ -145,16 +146,16 @@ namespace StoreApp.UI.Controllers
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [HttpDelete("{id}")]
-        public ActionResult DeleteBrand(int id)
+        public async Task<ActionResult> DeleteBrand(int id)
         {
-            var brand = _brandRepository.GetById(id);
+            var brand = await _brandRepository.GetByIdAsync(id);
             if (brand == null) return NotFound();
 
-            _brandRepository.Delete(brand);
+            await _brandRepository.DeleteAsync(brand);
             return NoContent();
         }
 
-        private bool BrandExists(int id) => _brandRepository.GetById(id) != null;
+        private bool BrandExists(int id) => _brandRepository.GetByIdAsync(id) != null;
 
         private static BrandDto ToBrandDto(Brand brand) =>
             new BrandDto
