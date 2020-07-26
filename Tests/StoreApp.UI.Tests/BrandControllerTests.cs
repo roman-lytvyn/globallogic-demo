@@ -109,9 +109,11 @@ namespace StoreApp.UI.Tests
             // act
             var result = controller.Get(null, null, null);
             // assert
-            var list = new PaginatedList<InventoryBrandDto>();
-            list.TotalCount = 2;
-            list.Items = new[] {Setup.Brands.ToInventoryBrandDto(brand1), Setup.Brands.ToInventoryBrandDto(brand2)};
+            var list = new InventoryBrandsDto
+            {
+                TotalCount = 2,
+                Items = new[] {Setup.Brands.ToInventoryBrandDto(brand1), Setup.Brands.ToInventoryBrandDto(brand2)}
+            };
 
             result.Value.ShouldDeepEqual(list);
         }

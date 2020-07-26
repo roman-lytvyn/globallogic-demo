@@ -28,18 +28,20 @@ namespace StoreApp.UI.Controllers
         /// <summary>
         /// Get sum of inventory for all brands
         /// </summary>
+        /// <param name="orderBy">Order </param>
+        /// <param name="pageIndex"></param>
+        /// <param name="pageSize"></param>
         /// <returns></returns>
         [HttpGet]
-        public ActionResult<PaginatedList<InventoryBrandDto>> Get(string orderBy, int? pageIndex, int? pageSize)
+        public ActionResult<InventoryBrandsDto> Get(string orderBy, int? pageIndex, int? pageSize)
         {
             var sourceItems = _brandRepository.GetSumOfInventoryForAllBrands(orderBy, pageIndex, pageSize);
 
-            return PaginatedList<InventoryBrandDto>.Create(sourceItems.Items.Select(x => new InventoryBrandDto
+            return new InventoryBrandsDto
             {
-                Id = x.Id,
-                Name = x.Name,
-                Quantity = x.Quantity
-            }).AsQueryable(), orderBy, pageIndex, pageSize);
+                Items = sourceItems.Items.Select(ToInventoryBrandDto).ToArray(),
+                TotalCount = sourceItems.TotalCount
+            };
         }
 
         /// <summary>
@@ -166,5 +168,12 @@ namespace StoreApp.UI.Controllers
                     TimeReceived = x.TimeReceived
                 }).ToArray()
             };
+
+        private static InventoryBrandDto ToInventoryBrandDto(InventoryBrand inventoryBrand) => new InventoryBrandDto
+        {
+            Id = inventoryBrand.Id,
+            Name = inventoryBrand.Name,
+            Quantity = inventoryBrand.Quantity
+        };
     }
 }
